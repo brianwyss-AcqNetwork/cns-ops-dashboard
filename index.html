@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNS Sleep Clinic — Weekly Operations Update</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --navy-mid: #162847;
+    --navy-light: #1e3a5f;
+    --gold: #c9a84c;
+    --gold-light: #e4c97e;
+    --gold-pale: #f5ecd6;
+    --cream: #faf8f4;
+    --slate: #4a5568;
+    --mist: #e8edf4;
+    --green: #2d7a4f;
+    --green-pale: #e8f5ee;
+    --red: #9b2c2c;
+    --red-pale: #fef2f2;
+    --amber: #b45309;
+    --amber-pale: #fffbeb;
+    --text: #1a202c;
+    --text-soft: #718096;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 40px 32px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .clinic-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .clinic-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--gold-light);
+    letter-spacing: 0.3px;
+  }
+
+  .clinic-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .week-badge {
+    text-align: right;
+  }
+
+  .week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .week-range {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: white;
+  }
+
+  .header-title-bar {
+    background: var(--gold);
+    max-width: 100%;
+  }
+
+  .header-title-bar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .page-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--navy);
+    font-weight: 500;
+  }
+
+  .status-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: var(--navy);
+    color: var(--gold-light);
+    padding: 3px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 40px 60px;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    margin-top: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    opacity: 0.3;
+  }
+
+  /* KPI ROW */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+
+  .kpi-card {
+    background: white;
+    border: 1px solid var(--mist);
+    border-radius: 10px;
+    padding: 22px 20px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+
+  .kpi-card:hover {
+    box-shadow: 0 4px 20px rgba(15,31,61,0.08);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.good::before { background: var(--green); }
+  .kpi-card.warn::before { background: var(--gold); }
+  .kpi-card.alert::before { background: var(--red); }
+  .kpi-card.neutral::before { background: var(--navy-light); }
+
+  .kpi-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 34px;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .kpi-value span {
+    font-size: 16px;
+    color: var(--text-soft);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+  }
+
+  .kpi-delta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kpi-delta.up { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+  .kpi-delta.flat { color: var(--text-soft); }
+
+  /* TWO COLUMN */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+  }
+
+  /* PANEL */
+  .panel {
+    background: white;
+    border: 1px solid var(--mist);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--mist);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .panel-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .panel-badge.green { background: var(--green-pale); color: var(--green); }
+  .panel-badge.amber { background: var(--amber-pale); color: var(--amber); }
+  .panel-badge.red { background: var(--red-pale); color: var(--red); }
+
+  .panel-body { padding: 20px; }
+
+  /* REVENUE BAR CHART */
+  .rev-chart { display: flex; flex-direction: column; gap: 12px; }
+
+  .rev-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rev-day {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-soft);
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  .rev-bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--mist);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .rev-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--navy-light), var(--gold));
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .rev-amt {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--navy);
+    font-weight: 500;
+    width: 60px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* SCHEDULE TABLE */
+  .sched-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .sched-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    text-align: left;
+    padding: 0 12px 10px 0;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .sched-table td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--mist);
+    vertical-align: middle;
+  }
+
+  .sched-table tr:last-child td { border-bottom: none; }
+
+  .util-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .util-track {
+    width: 70px;
+    height: 6px;
+    background: var(--mist);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .util-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+  .util-fill.high { background: var(--green); }
+  .util-fill.mid { background: var(--gold); }
+  .util-fill.low { background: var(--red); }
+
+  .util-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--navy);
+  }
+
+  /* ISSUES / ACTIONS */
+  .issues-list { display: flex; flex-direction: column; gap: 0; }
+
+  .issue-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--mist);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .issue-item:last-child { border-bottom: none; }
+  .issue-item:hover { background: rgba(15,31,61,0.02); margin: 0 -20px; padding: 14px 20px; border-radius: 6px; }
+
+  .issue-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .issue-dot.red { background: var(--red); }
+  .issue-dot.amber { background: var(--gold); }
+  .issue-dot.green { background: var(--green); }
+
+  .issue-text {
+    flex: 1;
+  }
+
+  .issue-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+    margin-bottom: 2px;
+  }
+
+  .issue-sub {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+
+  .issue-owner {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-soft);
+    padding: 2px 8px;
+    background: var(--mist);
+    border-radius: 4px;
+    white-space: nowrap;
+    align-self: center;
+  }
+
+  /* EFFICIENCY SECTION */
+  .eff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .eff-card {
+    background: white;
+    border: 1px solid var(--mist);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .eff-icon {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .eff-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+
+  .eff-desc {
+    font-size: 12px;
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+
+  .eff-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .eff-tag.action { background: var(--navy); color: var(--gold-light); }
+  .eff-tag.monitor { background: var(--amber-pale); color: var(--amber); }
+  .eff-tag.complete { background: var(--green-pale); color: var(--green); }
+
+  /* FOOTER */
+  .footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-soft);
+    letter-spacing: 1.5px;
+  }
+
+  .footer-note {
+    font-size: 11px;
+    color: var(--text-soft);
+  }
+
+  /* INLINE EDIT OVERLAY */
+  .edit-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-soft);
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 10px 0 0;
+    opacity: 0.6;
+  }
+
+  [contenteditable="true"] {
+    outline: none;
+    border-bottom: 1px dashed var(--gold);
+    border-radius: 2px;
+    cursor: text;
+    min-width: 20px;
+    display: inline-block;
+  }
+
+  [contenteditable="true"]:focus {
+    background: var(--gold-pale);
+    padding: 1px 4px;
+    border-radius: 3px;
+    border-bottom-color: transparent;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi-card { animation: fadeUp 0.5s ease both; }
+  .kpi-card:nth-child(1) { animation-delay: 0.05s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.12s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.19s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.26s; }
+  .panel { animation: fadeUp 0.5s ease both; animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="clinic-brand">
+      <div class="clinic-name">Clinical Neurophysiology Services, PC</div>
+      <div class="clinic-sub">Rhema Management Group · Operations Intelligence</div>
+    </div>
+    <div class="week-badge">
+      <div class="week-label">Reporting Period</div>
+      <div class="week-range">Mar 24 – Mar 30, 2026</div>
+    </div>
+  </div>
+</div>
+<div class="header-title-bar">
+  <div class="header-title-bar-inner">
+    <div class="page-title">Weekly Operations &amp; Revenue Update</div>
+    <div class="status-pill">⬤ Week 13 of 52</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- KPI ROW -->
+  <div class="section-label">Revenue &amp; Volume</div>
+  <div class="kpi-grid">
+    <div class="kpi-card good">
+      <div class="kpi-label">Weekly Revenue (Billed)</div>
+      <div class="kpi-value">$<span contenteditable="true" title="Click to edit">48,200</span></div>
+      <div class="kpi-delta up">▲ 6.3% vs prior week</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">Studies Completed</div>
+      <div class="kpi-value"><span contenteditable="true" title="Click to edit">34</span></div>
+      <div class="kpi-delta flat">— flat vs prior week</div>
+    </div>
+    <div class="kpi-card alert">
+      <div class="kpi-label">Collection Rate (MTD)</div>
+      <div class="kpi-value"><span contenteditable="true" title="Click to edit">71</span><span>%</span></div>
+      <div class="kpi-delta down">▼ 4 pts vs target 75%</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Avg Revenue / Study</div>
+      <div class="kpi-value">$<span contenteditable="true" title="Click to edit">1,418</span></div>
+      <div class="kpi-delta up">▲ vs $1,380 benchmark</div>
+    </div>
+  </div>
+  <div class="edit-hint">↑ Click any number to update it for your records</div>
+
+  <!-- REVENUE BREAKDOWN + SCHEDULE UTILIZATION -->
+  <div class="section-label">Daily Breakdown &amp; Capacity</div>
+  <div class="two-col">
+
+    <!-- REVENUE BAR CHART -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Daily Billed Revenue</div>
+        <div class="panel-badge green">On Track</div>
+      </div>
+      <div class="panel-body">
+        <div class="rev-chart" id="revChart">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE UTILIZATION -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Lab Utilization by Day</div>
+        <div class="panel-badge amber">Review Thu</div>
+      </div>
+      <div class="panel-body">
+        <table class="sched-table">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Slots Used</th>
+              <th>Utilization</th>
+            </tr>
+          </thead>
+          <tbody id="schedBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ISSUES & ACTIONS -->
+  <div class="section-label">Open Issues &amp; Actions</div>
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Priority Items This Week</div>
+      <div class="panel-badge red">3 Open · 1 Urgent</div>
+    </div>
+    <div class="panel-body">
+      <div class="issues-list">
+        <div class="issue-item">
+          <div class="issue-dot red"></div>
+          <div class="issue-text">
+            <div class="issue-title">Collection rate below 75% target — payer mix shift suspected</div>
+            <div class="issue-sub">Review denial codes from BCBS and Aetna; confirm prior auth workflow is current</div>
+          </div>
+          <div class="issue-owner">Billing Lead</div>
+        </div>
+        <div class="issue-item">
+          <div class="issue-dot amber"></div>
+          <div class="issue-text">
+            <div class="issue-title">Thursday lab at 58% utilization — two no-shows, no backfill</div>
+            <div class="issue-sub">Activate waitlist confirmation protocol for same-day slot recovery</div>
+          </div>
+          <div class="issue-owner">Scheduler</div>
+        </div>
+        <div class="issue-item">
+          <div class="issue-dot amber"></div>
+          <div class="issue-text">
+            <div class="issue-title">Technician overtime logged 3 nights — review scorability documentation time</div>
+            <div class="issue-sub">Evaluate whether scoring templates can reduce per-study admin time by 10–15 min</div>
+          </div>
+          <div class="issue-owner">Clinical Dir.</div>
+        </div>
+        <div class="issue-item">
+          <div class="issue-dot green"></div>
+          <div class="issue-text">
+            <div class="issue-title">Physician interpretation turnaround — averaging 2.1 days ✓</div>
+            <div class="issue-sub">Within 72-hr standard; no patient escalations this week</div>
+          </div>
+          <div class="issue-owner">MD / Ops Mgr</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EFFICIENCY OPPORTUNITIES -->
+  <div class="section-label">Efficiency &amp; Team Optimization</div>
+  <div class="eff-grid">
+    <div class="eff-card">
+      <div class="eff-icon">🗓️</div>
+      <div class="eff-title">Waitlist-First Scheduling</div>
+      <div class="eff-desc">Every unfilled slot costs ~$1,400. Maintain a 3–5 patient confirmed waitlist per night. Automate reminder texts 48 hrs out to cut no-show rate below 8%.</div>
+      <div class="eff-tag action">Action Required</div>
+    </div>
+    <div class="eff-card">
+      <div class="eff-icon">💳</div>
+      <div class="eff-title">Prior Auth &amp; Denial Recovery</div>
+      <div class="eff-desc">The 71% collection rate points to upstream auth gaps or timely-filing misses. Audit the 3 oldest outstanding claims and assign a weekly denial-clearing session.</div>
+      <div class="eff-tag action">Action Required</div>
+    </div>
+    <div class="eff-card">
+      <div class="eff-icon">⏱️</div>
+      <div class="eff-title">Scoring Template Efficiency</div>
+      <div class="eff-desc">Standardize AASM scoring templates to reduce per-study tech time. Target: 15 min/study reduction = 8.5 hrs/week recaptured across current study volume.</div>
+      <div class="eff-tag monitor">Monitor</div>
+    </div>
+    <div class="eff-card">
+      <div class="eff-icon">📋</div>
+      <div class="eff-title">Referral Source Tracking</div>
+      <div class="eff-desc">Begin logging referring physician by study to identify high-volume partners. Top 3 referral sources likely represent 50%+ of volume — nurture those relationships first.</div>
+      <div class="eff-tag action">Action Required</div>
+    </div>
+    <div class="eff-card">
+      <div class="eff-icon">📊</div>
+      <div class="eff-title">wRVU Reporting to MD</div>
+      <div class="eff-desc">Monthly wRVU register is current and within contracted band. Continue tracking against the 50th-percentile MGMA benchmark through Q2 for comp review anchor.</div>
+      <div class="eff-tag complete">On Track</div>
+    </div>
+    <div class="eff-card">
+      <div class="eff-icon">🔁</div>
+      <div class="eff-title">CPAP Follow-Up Conversion</div>
+      <div class="eff-desc">Patients diagnosed with OSA represent a downstream CPAP adherence visit. Ensure the 90-day follow-up is being scheduled at discharge — estimated revenue of $250–$400/pt.</div>
+      <div class="eff-tag monitor">Monitor</div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  <div class="footer-brand">CNS / RHEMA MANAGEMENT GROUP · CONFIDENTIAL</div>
+  <div class="footer-note">Generated for internal distribution only — not for patient use</div>
+</div>
+
+<script>
+  // Revenue data
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  const revenues = [9800, 11400, 10600, 7200, 9200];
+  const maxRev = Math.max(...revenues);
+
+  const chart = document.getElementById('revChart');
+  days.forEach((day, i) => {
+    const pct = Math.round((revenues[i] / maxRev) * 100);
+    const row = document.createElement('div');
+    row.className = 'rev-row';
+    row.innerHTML = `
+      <div class="rev-day">${day}</div>
+      <div class="rev-bar-track">
+        <div class="rev-bar-fill" style="width: 0%;" data-target="${pct}"></div>
+      </div>
+      <div class="rev-amt">$${(revenues[i]/1000).toFixed(1)}k</div>
+    `;
+    chart.appendChild(row);
+  });
+
+  // Animate bars after paint
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.rev-bar-fill').forEach(el => {
+      setTimeout(() => {
+        el.style.width = el.dataset.target + '%';
+      }, 200);
+    });
+  });
+
+  // Schedule utilization data
+  const schedData = [
+    { day: 'Monday',    used: 8, total: 8, pct: 100 },
+    { day: 'Tuesday',   used: 7, total: 8, pct: 88  },
+    { day: 'Wednesday', used: 8, total: 8, pct: 100 },
+    { day: 'Thursday',  used: 5, total: 8, pct: 58  },  // flagged
+    { day: 'Friday',    used: 6, total: 8, pct: 75  },
+  ];
+
+  const tbody = document.getElementById('schedBody');
+  schedData.forEach(d => {
+    const cls = d.pct >= 90 ? 'high' : d.pct >= 70 ? 'mid' : 'low';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-size:13px;color:var(--navy);">${d.day}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-soft);">${d.used} / ${d.total}</td>
+      <td>
+        <div class="util-bar">
+          <div class="util-track">
+            <div class="util-fill ${cls}" style="width:${d.pct}%"></div>
+          </div>
+          <span class="util-pct">${d.pct}%</span>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+</script>
+</body>
+</html>
